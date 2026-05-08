@@ -58,10 +58,10 @@ export function Header({ lastUpdated, unreadAlerts, onRefresh, isRefreshing }: H
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight">
-                Global Disease Surveillance
+                Hantavirus Surveillance
               </h1>
               <p className="text-sm text-muted-foreground">
-                Real-time epidemiological monitoring
+                Real-time Hantavirus outbreak monitoring
               </p>
             </div>
           </div>
