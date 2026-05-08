@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum OutbreakStatus {
+  ACTIVE
+  MONITORING
+  CONTAINED
+  RESOLVED
+}
+
+enum AlertType {
+  NEW_OUTBREAK
+  ESCALATION
+  UPDATE
+  RESOLUTION
+}
+
+enum SourceType {
+  WHO
+  PROMED
+  WEB_SEARCH
+  MANUAL
+}
+
+model Outbreak {
+  id              String         @id @default(cuid())
+  title           String
+  disease         String
+  description     String
+  severity        Severity       @default(MEDIUM)
+  status          OutbreakStatus @default(ACTIVE)
+  caseCount       Int            @default(0)
+  deathCount      Int            @default(0)
+  recoveredCount  Int            @default(0)
+  startDate       DateTime?
+  lastUpdated     DateTime       @updatedAt
+  createdAt       DateTime       @default(now())
+  
+  // Location data
+  location        Location?      @relation(fields: [locationId], references: [id])
+  locationId      String?
+  
+  // Source tracking
+  sourceUrl       String?
+  sourceType      SourceType     @default(MANUAL)
+  rawData         String?        @db.Text
+  
+  // Relations
+  alerts          Alert[]
+  
+  @@index([disease])
+  @@index([severity])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Location {
+  id          String     @id @default(cuid())
+  country     String
+  countryCode String?
+  region      String?
+  city        String?
+  latitude    Float?
+  longitude   Float?
+  
+  outbreaks   Outbreak[]
+  
+  @@unique([country, region, city])
+  @@index([country])
+  @@index([countryCode])
+}
+
+model Alert {
+  id          String    @id @default(cuid())
+  type        AlertType
+  title       String
+  message     String    @db.Text
+  isRead      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  
+  outbreak    Outbreak  @relation(fields: [outbreakId], references: [id], onDelete: Cascade)
+  outbreakId  String
+  
+  @@index([type])
+  @@index([createdAt])
+  @@index([isRead])
+}
+
+model DataSource {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  type        SourceType
+  url         String
+  isActive    Boolean    @default(true)
+  lastFetched DateTime?
+  fetchCount  Int        @default(0)
+  errorCount  Int        @default(0)
+  lastError   String?
+  createdAt   DateTime   @default(now())
+  
+  syncLogs    SyncLog[]
+  
+  @@index([type])
+  @@index([isActive])
+}
+
+model SyncLog {
+  id            String     @id @default(cuid())
+  dataSource    DataSource @relation(fields: [dataSourceId], references: [id], onDelete: Cascade)
+  dataSourceId  String
+  status        String     // 'success', 'error', 'partial'
+  itemsFetched  Int        @default(0)
+  itemsCreated  Int        @default(0)
+  itemsUpdated  Int        @default(0)
+  errorMessage  String?    @db.Text
+  duration      Int?       // milliseconds
+  createdAt     DateTime   @default(now())
+  
+  @@index([dataSourceId])
+  @@index([createdAt])
+  @@index([status])
+}

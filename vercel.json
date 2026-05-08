@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/ingest/who",
+      "schedule": "0 */6 * * *"
+    },
+    {
+      "path": "/api/ingest/promed",
+      "schedule": "0 */4 * * *"
+    },
+    {
+      "path": "/api/ingest/web",
+      "schedule": "0 */12 * * *"
+    }
+  ]
+}
