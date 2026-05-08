@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import { extractOutbreakData, ExtractedOutbreak } from '@/lib/ai/outbreak-extractor'
 import { FetchedItem } from '@/lib/data-sources/fetchers'
-import { SourceType } from '@/prisma/generated/client'
+import { SourceType } from '@prisma/client'
 
 export interface IngestionResult {
   success: boolean

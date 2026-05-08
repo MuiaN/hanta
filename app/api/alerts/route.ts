@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { AlertType } from '@/prisma/generated/client'
+import { AlertType } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
